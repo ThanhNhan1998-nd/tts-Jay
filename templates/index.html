@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ElevenLabs Clone AI</title>
+
+    <style>
+        body{
+            margin:0;
+            font-family:Arial;
+            background:linear-gradient(135deg,#0a0f1c,#111827);
+            color:white;
+        }
+
+        .box{
+            width:450px;
+            margin:50px auto;
+            background:#111827;
+            padding:25px;
+            border-radius:16px;
+            box-shadow:0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .title{
+            text-align:center;
+            font-size:22px;
+            font-weight:bold;
+            margin-bottom:15px;
+        }
+
+        textarea{
+            width:100%;
+            height:140px;
+            border-radius:10px;
+            padding:10px;
+            border:none;
+            outline:none;
+        }
+
+        select, input{
+            width:100%;
+            margin-top:12px;
+            padding:10px;
+            border-radius:8px;
+            border:none;
+            outline:none;
+        }
+
+        .rateBox{
+            margin-top:10px;
+            font-size:14px;
+            opacity:0.8;
+        }
+
+        button{
+            width:100%;
+            margin-top:15px;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background:linear-gradient(90deg,#22c55e,#06b6d4);
+            color:white;
+            cursor:pointer;
+            font-weight:bold;
+        }
+
+        button:disabled{
+            opacity:0.5;
+            cursor:not-allowed;
+        }
+
+        audio{
+            width:100%;
+            margin-top:15px;
+        }
+
+        .loading{
+            text-align:center;
+            margin-top:10px;
+            display:none;
+            color:#22c55e;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <div class="title">🔥 ElevenLabs Clone AI</div>
+
+    <form id="form">
+
+        <textarea name="text" placeholder="Nhập nội dung..."></textarea>
+
+        <select name="voice">
+            <option value="female_north">👩 Giọng nữ miền Bắc</option>
+            <option value="male_north">👨 Giọng nam miền Bắc</option>
+        </select>
+
+        <input id="rate" type="range" name="rate" min="-20" max="20" value="0">
+        <div class="rateBox">Speed: <span id="rateVal">0</span>%</div>
+
+        <button id="btn" type="submit">🎤 Generate Voice</button>
+
+        <div class="loading" id="loading">⏳ Đang tạo giọng...</div>
+
+    </form>
+
+    <audio id="audio" controls></audio>
+
+</div>
+
+<script>
+
+const rate = document.getElementById("rate");
+const rateVal = document.getElementById("rateVal");
+const btn = document.getElementById("btn");
+const loading = document.getElementById("loading");
+
+rate.oninput = () => {
+    rateVal.innerText = rate.value;
+};
+
+document.getElementById("form").onsubmit = async (e)=>{
+    e.preventDefault();
+
+    btn.disabled = true;
+    loading.style.display = "block";
+
+    let data = new FormData(e.target);
+
+    try{
+        let res = await fetch("/tts", {
+            method: "POST",
+            body: data
+        });
+
+        let out = await res.json();
+
+        if(out.error){
+            alert(out.error);
+            return;
+        }
+
+        let audio = document.getElementById("audio");
+        audio.src = out.audio;
+        audio.play();
+
+    } catch(err){
+        alert("Error: " + err);
+    }
+
+    btn.disabled = false;
+    loading.style.display = "none";
+};
+
+</script>
+
+</body>
+</html>
